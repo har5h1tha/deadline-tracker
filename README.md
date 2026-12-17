@@ -1,92 +1,70 @@
 # Deadline Tracker
 
-Deadline Tracker helps students keep track of assignments, labs, projects, and exams. Users can register, sign in, create and update tasks, search/filter their task list, and see deadlines ordered by urgency.
+A MERN app that helps students manage assignments, labs, projects, and exams by deadline and urgency.
 
 ## Features
 
-- Email-verified registration and login using HttpOnly cookie sessions
-- Rotating refresh sessions, logout/password-reset revocation, and password recovery
-- Provider-neutral SMTP delivery for verification and reset links
-- User-owned task creation, editing, status updates, and deletion
-- Task validation and per-user API authorization
-- Search, status filters, and urgency summaries in the React dashboard
-- JSON API errors and MongoDB-backed persistence
+- Email verification, login, and password reset
+- Create, edit, search, filter, complete, and delete tasks
+- Task summaries and urgency-based ordering
+- Secure cookie sessions and user-specific task access
 
-## Technology and structure
+## Technology
 
-- **Frontend:** React, Vite, React Router, Axios
-- **Backend:** Node.js, Express, Mongoose, JWT, bcrypt, Nodemailer
-- **Database:** MongoDB
+MongoDB · Express · React · Node.js · Mongoose · JWT · Nodemailer
+
+## Project structure
 
 ```text
 client/
   src/
-    components/    Reusable dashboard components
-    pages/         Authentication and dashboard pages
+    components/    Reusable UI: tasks, forms, modal, toolbar, and stats
+    pages/         Login, registration, dashboard, and account recovery
+  e2e/             Playwright browser tests
 server/
   src/
     config/        MongoDB connection
-    controllers/   Authentication and task handlers
-    middleware/    Authentication, validation, and error handling
-    models/        User, task, and session schemas
-    routes/        Express API routes
-    utils/         Deadline urgency calculation
-  tests/           API integration and urgency tests
+    controllers/   Auth and task request handling
+    middleware/    Authentication, cookies, validation, and errors
+    models/        User, session, and task schemas
+    routes/        REST API routes
+    utils/         Email delivery and urgency calculation
+  tests/           API and urgency tests
 ```
 
-## Requirements
+## Setup and run
 
-- Node.js 20.19+ or 22.12+
-- MongoDB (local or hosted)
+Requirements: Node.js 20.19+ (or 22.12+) and MongoDB.
 
-## Setup
+1. Install packages:
+   ```sh
+   npm --prefix server install
+   npm --prefix client install
+   ```
+2. Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Configure MongoDB, `JWT_SECRET`, SMTP settings, and API/client URLs. SMTP must support TLS. Never commit `.env` files.
+3. Run these commands in separate terminals:
+   ```sh
+   npm run dev:server
+   npm run dev:client
+   ```
+4. Open `http://localhost:5173`.
 
-Install dependencies from the repository root:
+Run checks with `npm test`, `npm run test:e2e`, `npm run lint`, and `npm run build`. Tests use `MONGO_URI_TEST` and create a uniquely named temporary database.
 
-```sh
-npm --prefix server install
-npm --prefix client install
-```
+## Screenshots and demo
 
-Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Set:
+Add redacted screenshots under `screenshots/` (blur personal email addresses) and link them here. No live demo is deployed yet.
 
-- `MONGO_URI`: the application's MongoDB connection string
-- `JWT_SECRET`: a long, random signing secret
-- `CLIENT_ORIGIN`: the allowed frontend origin; defaults to `http://localhost:5173`
-- `CLIENT_URL`: frontend base URL used in verification and password-reset links
-- `COOKIE_SECURE`: set to `true` when serving over HTTPS; production always requires secure cookies
-- `COOKIE_SAME_SITE`: cookie SameSite setting; defaults to `strict`
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`: SMTP delivery settings
-- `MONGO_URI_TEST`: MongoDB connection string used as the base for a unique temporary test database
-- `VITE_API_URL`: API base URL; defaults in the example to `http://localhost:5000/api`
+## AI development with Code0
 
-SMTP must use TLS: port `465` uses implicit TLS; other ports require STARTTLS and a valid server certificate. The test harness uses an explicit test-only local SMTP capture override; do not enable that override in deployment.
+Code0 helped me:
 
-The API and browser test suites derive unique database names from `MONGO_URI_TEST`, reject using the configured application database, and drop only the temporary database they created. The MongoDB account used for tests must be allowed to create and drop databases. For local testing, for example, use `mongodb://127.0.0.1:27017/deadline_tracker_test`.
+- Find and fix a React blank-page issue caused by a missing component export.
+- Improve project setup, documentation, and API error handling.
+- Build email verification, password recovery, and cookie-based sessions.
+- Add API, React workflow, and browser end-to-end tests.
 
-## Run locally
+## Links
 
-From the repository root, start the backend and frontend in separate terminals:
-
-```sh
-npm run dev:server
-npm run dev:client
-```
-
-The API listens on port `5000` by default, and Vite serves the frontend on port `5173`. The root `npm run dev` command starts the backend; use the separate frontend command as shown above.
-
-## Verification commands
-
-```sh
-npm test
-npm run test:e2e
-npm run lint
-npm run build
-```
-
-`npm test` runs client workflow tests and server API tests. `npm run test:e2e` launches isolated local API, SMTP-capture, and Vite services and runs Playwright in Chromium; install Chromium with `npm --prefix client exec -- playwright install chromium` if needed. Both server test suites require a configured `MONGO_URI_TEST`.
-
-## Known limitations
-
-- No multi-factor authentication or account/email change workflow.
-- Email delivery depends on the SMTP provider configured by the deployer.
+- **GitHub:** https://github.com/har5h1tha/deadline-tracker
+- **Live demo:** Not deployed
