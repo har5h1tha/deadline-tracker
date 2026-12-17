@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import api, { errorMessage } from "../api";
 import { useAuth } from "../authContext";
-import { STATUSES } from "../constants";
+import StatsRow from "../components/StatsRow";
+import Toolbar from "../components/ToolBar";
 import TaskCard from "../components/TaskCard";
 import TaskForm from "../components/TaskForm";
+import Modal from "../components/Modal";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -11,28 +13,40 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const [subject, setSubject] = useState("");
+  const [query, setQuery] = useState("");
   const [refresh, setRefresh] = useState(0);
-  const [showForm, setShowForm] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
+  // fetch everything; `ignore` drops a stale response if a newer request started
   useEffect(() => {
     let ignore = false;
-    api
-      .get("/tasks", { params: { status, subject } })
+    api.get("/tasks")
       .then((res) => { if (!ignore) { setTasks(res.data); setError(""); } })
       .catch((err) => { if (!ignore) setError(errorMessage(err)); })
       .finally(() => { if (!ignore) setLoading(false); });
     return () => { ignore = true; };
-  }, [status, subject, refresh]);
+  }, [refresh]);
 
   const reload = () => setRefresh((n) => n + 1);
+
+  // filters run on the client; the server already sorted by urgency
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return tasks.filter(
+      (t) =>
+        (!status || t.status === status) &&
+        (!q || t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q))
+    );
+  }, [tasks, status, query]);
+
+  const openForm = (task = null) => { setEditing(task); setFormOpen(true); };
+  const closeForm = useCallback(() => { setFormOpen(false); setEditing(null); }, []);
 
   const handleSave = async (form) => {
     if (editing) await api.put(`/tasks/${editing._id}`, form);
     else await api.post("/tasks", form);
-    setShowForm(false);
-    setEditing(null);
+    closeForm();
     reload();
   };
 
@@ -47,47 +61,50 @@ export default function Dashboard() {
     catch (err) { setError(errorMessage(err)); }
   };
 
-  const openForm = (task = null) => { setEditing(task); setShowForm(true); };
-
   return (
-    <div className="container">
-      <header>
-        <h1>Deadline Tracker</h1>
-        <div className="row">
-          <span>Hi, {user.name}</span>
-          <button className="secondary" onClick={logout}>Log out</button>
+    <main className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="avatar" aria-hidden="true">{user.name[0].toUpperCase()}</span>
+          <h1 className="h1">Deadline Tracker</h1>
         </div>
+        <button className="btn btn-ghost" onClick={logout}>Log out</button>
       </header>
 
-      {showForm ? (
-        <TaskForm
-          key={editing?._id || "new"}
-          initial={editing}
-          onSave={handleSave}
-          onCancel={() => { setShowForm(false); setEditing(null); }}
-        />
-      ) : (
-        <button onClick={() => openForm()}>+ Add task</button>
-      )}
+      <StatsRow tasks={tasks} />
 
-      <div className="filters">
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <input placeholder="Filter by subject (exact)" value={subject} onChange={(e) => setSubject(e.target.value)} />
+      <Toolbar status={status} onStatus={setStatus} query={query} onQuery={setQuery}
+        onAdd={() => openForm()} />
+
+      {error && <p className="banner" role="alert">{error}</p>}
+
+      <div className="list-head">
+        <h2 className="h2">Most urgent first</h2>
+        <span className="small muted">{visible.length} shown</span>
       </div>
 
-      {error && <p className="error">{error}</p>}
       {loading ? (
-        <p>Loading...</p>
-      ) : tasks.length === 0 ? (
-        <p className="empty">No tasks yet. Add your first deadline.</p>
+        <div className="task-list">
+          <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="empty">
+          <h3 className="h2">{tasks.length === 0 ? "Nothing due yet" : "No matching tasks"}</h3>
+          <p>{tasks.length === 0 ? "Add your first deadline to get started." : "Try a different filter or search."}</p>
+        </div>
       ) : (
-        tasks.map((t) => (
-          <TaskCard key={t._id} task={t} onEdit={openForm} onDelete={handleDelete} onStatus={handleStatus} />
-        ))
+        <div className="task-list">
+          {visible.map((t) => (
+            <TaskCard key={t._id} task={t} onEdit={openForm} onDelete={handleDelete} onStatus={handleStatus} />
+          ))}
+        </div>
       )}
-    </div>
+
+      {formOpen && (
+        <Modal title={editing ? "Edit task" : "New task"} onClose={closeForm}>
+          <TaskForm initial={editing} onSave={handleSave} onCancel={closeForm} />
+        </Modal>
+      )}
+    </main>
   );
 }

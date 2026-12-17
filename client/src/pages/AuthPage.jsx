@@ -28,21 +28,48 @@ export default function AuthPage({ mode }) {
   };
 
   return (
-    <div className="card auth">
-      <h1>{isLogin ? "Welcome back" : "Create account"}</h1>
-      <form onSubmit={onSubmit}>
-        {!isLogin && (
-          <input name="name" placeholder="Name" value={form.name} onChange={onChange} />
-        )}
-        <input name="email" type="email" placeholder="Email" value={form.email} onChange={onChange} />
-        <input name="password" type="password" placeholder="Password (min 6)" value={form.password} onChange={onChange} />
-        {error && <p className="error">{error}</p>}
-        <button disabled={loading}>{loading ? "Please wait..." : isLogin ? "Log in" : "Sign up"}</button>
-      </form>
-      <p>
-        {isLogin ? "New here? " : "Have an account? "}
-        <Link to={isLogin ? "/register" : "/login"}>{isLogin ? "Sign up" : "Log in"}</Link>
-      </p>
-    </div>
+    <main className="auth-wrap">
+      <div className="auth-card">
+        <p className="label">Deadline Tracker</p>
+        <h1 className="display">{isLogin ? "Welcome back." : "Start tracking."}</h1>
+        <p className="auth-sub">
+          {isLogin
+            ? "Log in to see what needs your attention first."
+            : "Never miss a lab, assignment or exam again."}
+        </p>
+
+        <form className="auth-form" onSubmit={onSubmit}>
+          {!isLogin && (
+            <div className="field">
+              <label className="label" htmlFor="name">Name</label>
+              <input id="name" name="name" className="input" autoComplete="name"
+                placeholder="Your name" value={form.name} onChange={onChange} />
+            </div>
+          )}
+          <div className="field">
+            <label className="label" htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" className="input" autoComplete="email"
+              placeholder="you@college.edu" value={form.email} onChange={onChange} />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" className="input"
+              autoComplete={isLogin ? "current-password" : "new-password"}
+              placeholder="At least 6 characters" value={form.password} onChange={onChange} />
+          </div>
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+
+          <button className="btn btn-primary btn-block" disabled={loading}>
+            {loading ? "Please wait..." : isLogin ? "Log in" : "Create account"}
+          </button>
+        </form>
+
+        <p className="auth-switch">
+          {isLogin ? "New here? " : "Already have an account? "}
+          <Link to={isLogin ? "/register" : "/login"}>{isLogin ? "Create an account" : "Log in"}</Link>
+        </p>
+      </div>
+    </main>
   );
 }

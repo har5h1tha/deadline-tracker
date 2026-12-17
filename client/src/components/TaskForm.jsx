@@ -7,7 +7,7 @@ export default function TaskForm({ initial, onSave, onCancel }) {
     title: initial?.title || "",
     subject: initial?.subject || "",
     type: initial?.type || "assignment",
-    dueDate: initial?.dueDate ? initial.dueDate.slice(0, 10) : "", // "YYYY-MM-DD" for the date input
+    dueDate: initial?.dueDate ? initial.dueDate.slice(0, 10) : "",
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -27,18 +27,34 @@ export default function TaskForm({ initial, onSave, onCancel }) {
   };
 
   return (
-    <form className="card task-form" onSubmit={submit}>
-      <h2>{initial ? "Edit task" : "Add task"}</h2>
-      <input name="title" placeholder="Title (e.g. OS lab record)" value={form.title} onChange={onChange} />
-      <input name="subject" placeholder="Subject (e.g. OS)" value={form.subject} onChange={onChange} />
-      <select name="type" value={form.type} onChange={onChange}>
-        {TYPES.map((t) => <option key={t}>{t}</option>)}
-      </select>
-      <input name="dueDate" type="date" value={form.dueDate} onChange={onChange} />
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        <button disabled={saving}>{saving ? "Saving..." : "Save"}</button>
-        <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
+    <form className="sheet-form" onSubmit={submit}>
+      <div className="field">
+        <label className="label" htmlFor="title">Title</label>
+        <input id="title" name="title" className="input" placeholder="e.g. OS lab record"
+          value={form.title} onChange={onChange} />
+      </div>
+      <div className="field">
+        <label className="label" htmlFor="subject">Subject</label>
+        <input id="subject" name="subject" className="input" placeholder="e.g. Operating Systems"
+          value={form.subject} onChange={onChange} />
+      </div>
+      <div className="field">
+        <label className="label" htmlFor="type">Type</label>
+        <select id="type" name="type" className="input" value={form.type} onChange={onChange}>
+          {TYPES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}
+        </select>
+      </div>
+      <div className="field">
+        <label className="label" htmlFor="dueDate">Due date</label>
+        <input id="dueDate" name="dueDate" type="date" className="input"
+          value={form.dueDate} onChange={onChange} />
+      </div>
+
+      {error && <p className="form-error" role="alert">{error}</p>}
+
+      <div className="sheet-actions">
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+        <button className="btn btn-primary" disabled={saving}>{saving ? "Saving..." : "Save task"}</button>
       </div>
     </form>
   );
