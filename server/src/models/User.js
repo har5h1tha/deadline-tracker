@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    isEmailVerified: { type: Boolean, default: false },
+    emailVerificationTokenHash: { type: String, select: false },
+    emailVerificationExpiresAt: { type: Date, select: false },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpiresAt: { type: Date, select: false },
     password: {
       type: String,
       required: [true, "Password is required"],

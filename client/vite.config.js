@@ -8,4 +8,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    exclude: ['**/e2e/**', '**/node_modules/**'],
+  },
 })

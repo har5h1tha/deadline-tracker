@@ -1,23 +1,32 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
-
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
 });
 
+let refreshRequest;
 
 api.interceptors.response.use(
-  (res) => res,
-  (err) => {
-    if (err.response?.status === 401 && !err.config.url.startsWith("/auth/")) {
-      localStorage.clear();
-      window.location.href = "/login";
+  (response) => response,
+  async (error) => {
+    const config = error.config;
+    const isAuthRequest = config?.url?.startsWith("/auth/");
+    if (error.response?.status !== 401 || isAuthRequest || config?._retried) {
+      return Promise.reject(error);
     }
-    return Promise.reject(err);
+
+    config._retried = true;
+    try {
+      refreshRequest ??= api.post("/auth/refresh").finally(() => {
+        refreshRequest = null;
+      });
+      await refreshRequest;
+      return api(config);
+    } catch {
+      window.dispatchEvent(new Event("auth:expired"));
+      return Promise.reject(error);
+    }
   }
 );
 
