@@ -30,9 +30,9 @@ export const getTasks = async (req, res) => {
 
 export const updateTask = async (req, res) => {
   const task = await Task.findOneAndUpdate(
-    { _id: req.params.id, user: req.user._id },    // must belong to this user
+    { _id: req.params.id, user: req.user._id },   
     pick(req.body),
-    { new: true, runValidators: true }
+    { new: true,returnDocument: "after", runValidators: true }
   );
   if (!task) return res.status(404).json({ message: "Task not found" });
   res.json(task);
