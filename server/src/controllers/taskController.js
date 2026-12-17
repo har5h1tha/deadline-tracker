@@ -15,8 +15,8 @@ export const createTask = async (req, res) => {
 };
 
 export const getTasks = async (req, res) => {
-  const filter = { user: req.user._id };           // ownership: always scoped to the logged-in user
-  if (req.query.subject) filter.subject = String(req.query.subject); // String() blocks query-object injection
+  const filter = { user: req.user._id };           
+  if (req.query.subject) filter.subject = String(req.query.subject); 
   if (req.query.status) filter.status = String(req.query.status);
 
   const tasks = await Task.find(filter).lean();

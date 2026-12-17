@@ -1,5 +1,5 @@
 import mongoose from "mongoose"
-import { TASK_TYPES } from "../utils/urgency"
+import { TASK_TYPES } from "../utils/urgency.js"
 
 const taskSchema = new mongoose.Schema({
     user :{
