@@ -1,5 +1,4 @@
 export default function errorHandler(err, req, res, next) {
-  
   if (err.name === "ValidationError") {
     const message = Object.values(err.errors).map((e) => e.message).join(", ");
     return res.status(400).json({ message });
@@ -10,6 +9,12 @@ export default function errorHandler(err, req, res, next) {
   if (err.name === "CastError") {
     return res.status(400).json({ message: "Invalid id" });
   }
+
+  const status = err.status || err.statusCode;
+  if (status >= 400 && status < 500) {
+    return res.status(status).json({ message: err.message || "Bad request" });
+  }
+
   console.error(err);
-  res.status(err.status || 500).json({ message: err.message || "Server error" });
+  res.status(500).json({ message: "Server error" });
 }

@@ -1,24 +1,48 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "./api";
 import { AuthContext } from "./authContext";
 
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user") || "null"));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const authenticate = async (path, payload) => {
+  useEffect(() => {
+    let active = true;
+    api.post("/auth/refresh")
+      .then(({ data }) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    const handleExpired = () => setUser(null);
+    window.addEventListener("auth:expired", handleExpired);
+    return () => {
+      active = false;
+      window.removeEventListener("auth:expired", handleExpired);
+    };
+  }, []);
+
+  const authenticate = useCallback(async (path, payload) => {
     const { data } = await api.post(`/auth/${path}`, payload);
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    setUser(data.user);
-  };
+    if (data.user) setUser(data.user);
+    return data;
+  }, []);
 
-  const logout = () => {
-    localStorage.clear();
-    setUser(null);
-  };
+  const logout = useCallback(async () => {
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      setUser(null);
+    }
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ user, authenticate, logout }}>
+    <AuthContext.Provider value={{ user, loading, authenticate, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

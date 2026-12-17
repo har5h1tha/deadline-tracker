@@ -18,8 +18,9 @@ export default function AuthPage({ mode }) {
     setError("");
     setLoading(true);
     try {
-      await authenticate(isLogin ? "login" : "register", form);
-      navigate("/");
+      const data = await authenticate(isLogin ? "login" : "register", form);
+      if (isLogin) navigate("/");
+      else navigate("/verify-pending", { state: { email: form.email, message: data.message } });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -55,7 +56,7 @@ export default function AuthPage({ mode }) {
             <label className="label" htmlFor="password">Password</label>
             <input id="password" name="password" type="password" className="input"
               autoComplete={isLogin ? "current-password" : "new-password"}
-              placeholder="At least 6 characters" value={form.password} onChange={onChange} />
+              placeholder="At least 8 characters" value={form.password} onChange={onChange} />
           </div>
 
           {error && <p className="form-error" role="alert">{error}</p>}
@@ -65,6 +66,7 @@ export default function AuthPage({ mode }) {
           </button>
         </form>
 
+        {isLogin && <p className="auth-switch"><Link to="/forgot-password">Forgot password?</Link></p>}
         <p className="auth-switch">
           {isLogin ? "New here? " : "Already have an account? "}
           <Link to={isLogin ? "/register" : "/login"}>{isLogin ? "Create an account" : "Log in"}</Link>

@@ -24,6 +24,28 @@ export const validateLogin = (req, res, next) => {
   check(errors, res, next);
 };
 
+export const validateEmail = (req, res, next) => {
+  const errors = [];
+  if (!isEmail(req.body.email)) errors.push("Valid email is required");
+  check(errors, res, next);
+};
+
+export const validateEmailToken = (req, res, next) => {
+  const errors = [];
+  if (!isEmail(req.body.email)) errors.push("Valid email is required");
+  if (!isText(req.body.token)) errors.push("Token is required");
+  check(errors, res, next);
+};
+
+export const validateResetPassword = (req, res, next) => {
+  const errors = [];
+  if (!isEmail(req.body.email)) errors.push("Valid email is required");
+  if (!isText(req.body.token)) errors.push("Token is required");
+  if (typeof req.body.password !== "string" || req.body.password.length < 8)
+    errors.push("Password must be at least 8 characters");
+  check(errors, res, next);
+};
+
 export const validateTask = (isUpdate = false) => (req, res, next) => {
   const { title, subject, type, dueDate, status } = req.body;
   const errors = [];
