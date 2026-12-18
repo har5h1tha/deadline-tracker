@@ -51,9 +51,37 @@ Requirements: Node.js 20.19+ (or 22.12+) and MongoDB.
 
 Run checks with `npm test`, `npm run test:e2e`, `npm run lint`, and `npm run build`. Tests use `MONGO_URI_TEST` and create a uniquely named temporary database.
 
-## Screenshots and demo
+## Screenshots
 
-Add redacted screenshots under `screenshots/` (blur personal email addresses) and link them here. No live demo is deployed yet.
+<details>
+<summary>Authentication and account recovery</summary>
+
+![Login](screenshots/login.png)
+![Login with invalid email](screenshots/login-invalid-email.png)
+![Forgot password](screenshots/forgot-password.png)
+![Registration with duplicate account message](screenshots/registration-duplicate-account.png)
+![Login requiring email verification](screenshots/login-email-unverified.png)
+![Verification email](screenshots/verification-email.png)
+![Verification pending](screenshots/verification-pending.png)
+![Verification successful](screenshots/verification-success.png)
+
+</details>
+
+<details>
+<summary>Tasks and dashboard</summary>
+
+![Empty dashboard](screenshots/dashboard-empty.png)
+![Create task form](screenshots/task-create-form.png)
+![Dashboard with tasks](screenshots/dashboard-tasks.png)
+![Pending filter with no matching tasks](screenshots/filter-pending-empty.png)
+![In-progress task filter](screenshots/filter-in-progress.png)
+![Completed task filter](screenshots/filter-completed.png)
+
+</details>
+
+## Demo
+
+- **Video walkthrough:** [Watch on Google Drive](https://drive.google.com/file/d/1QCKI7tJS0OH3TdPPbxwQ-9pPFHe4lrO-/view?usp=sharing)
 
 ## AI development with Code0
 
@@ -67,4 +95,3 @@ Code0 helped me:
 ## Links
 
 - **GitHub:** https://github.com/har5h1tha/deadline-tracker
-- **Live demo:** Not deployed
